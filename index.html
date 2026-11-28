@@ -287,8 +287,8 @@ details[open]>summary::after{transform:rotate(180deg)}
     <div id="xPhotoBox" style="display:none;flex-direction:column;gap:8px">
       <div class="lbl"><span>Trama</span><output id="vXLpi"></output></div>
       <input type="range" id="xLpi" min="15" max="80" step="1" aria-label="Trama del modo foto">
-      <div class="lbl"><span>Ángulo</span><output id="vXAng"></output></div>
-      <input type="range" id="xAng" min="0" max="90" step="1" aria-label="Ángulo de la trama" title="Doble clic: 45°">
+      <div class="lbl"><span>Ángulo</span></div>
+      <div class="seg" id="xAng"></div>
     </div>
     <div class="lbl"><span>Oscuridad</span><output id="vXDark"></output></div>
     <input type="range" id="xDark" min="0" max="1" step=".01">
@@ -4726,7 +4726,9 @@ const XFINE=[
   ['Escáner'],
   ['scanNoise','Ruido del escáner',0,1.5,.01,pct],
 ];
-const XANG=45;   // v23.20: ángulo de la trama del modo foto por defecto (el que iba fijo hasta v23.19)
+const XANG=45, XANGS=[0,15,45,75,90,135];   // v23.20: ángulos de la trama del modo foto; 45° es el que iba fijo hasta v23.19
+// un valor guardado que no esté entre los fijos va al más cercano (a igual distancia, al más próximo a 45°); sin valor, 45°
+function snapAng(a){ const v=Number.isFinite(a)?a:XANG; return XANGS.reduce((m,x)=>{ const d=Math.abs(x-v)-Math.abs(m-v); return d<0||(d===0&&Math.abs(x-XANG)<Math.abs(m-XANG))?x:m; }); }
 const SHEETS={A6:[105,148],A5:[148,210],A4:[210,297],A3:[297,420],A2:[420,594],custom:null};
 const FINE=[
   ['Tinta'],
@@ -4980,8 +4982,7 @@ function buildUI(){
   const xs=(id,key,out,fmt,cb)=>{ const r=$(id); r.oninput=()=>{ st.x[key]=+r.value; st.x.style=''; $(out).textContent=fmt(st.x[key]); cb&&cb(); schedule(); }; };
   // v23.20 — modo Foto a la vista. «Trama» sigue siendo la clave que tenía en Ajuste fino (st.x.fine.lpi): estilos guardados incluidos.
   $('xLpi').oninput=()=>{ st.x.fine.lpi=+$('xLpi').value; st.x.style=''; $('vXLpi').textContent=st.x.fine.lpi+' lpi'; schedule(); };
-  xs('xAng','photoAng','vXAng',v=>v+'°');
-  $('xAng').ondblclick=()=>{ st.x.photoAng=XANG; st.x.style=''; syncUI(); schedule(); };
+  seg('xAng',XANGS.map(a=>[a,a+'°']),()=>st.x.photoAng,v=>{ st.x.photoAng=v; st.x.style=''; });
   xs('xDark','dark','vXDark',pct); xs('xToner','toner','vXToner',pct); xs('xGens','gens','vXGens',v=>v); xs('xDirt','dirt','vXDirt',pct); xs('xSloppy','sloppy','vXSloppy',pct); xs('xN','n','vXN',v=>v,()=>{ updateMarkers(); syncUI(); });
   const xp=$('xPapers'); for(const [k,p] of Object.entries(XPAPERS)){ const b=document.createElement('button'); b.className='paper'; b.dataset.k=k; b.style.background=p.paper; b.title=p.name; b.setAttribute('aria-label','Papel '+p.name);
     b.onclick=()=>{ st.x.paper=k; st.x.paperHex=p.paper; st.x.style=''; syncUI(); schedule(); }; xp.appendChild(b); }
@@ -5048,14 +5049,14 @@ function syncUI(){
   $('xPaperCustom').value=st.x.paperHex; $('xPaperName').textContent=XPAPERS[st.x.paper]?.name||'A medida';
   $('xDark').value=st.x.dark; $('vXDark').textContent=pct(st.x.dark); $('xToner').value=st.x.toner; $('vXToner').textContent=pct(st.x.toner); $('xGens').value=st.x.gens; $('vXGens').textContent=st.x.gens;
   { const f=Object.assign(xBase(), st.x.fine); $('xPhotoBox').style.display=st.x.mode==='photo'?'flex':'none';
-    $('xLpi').value=f.lpi; $('vXLpi').textContent=f.lpi+' lpi'; $('xAng').value=f.photoAng; $('vXAng').textContent=f.photoAng+'°'; }
+    $('xLpi').value=f.lpi; $('vXLpi').textContent=f.lpi+' lpi'; }
   $('xDirt').value=st.x.dirt; $('vXDirt').textContent=pct(st.x.dirt); $('xSloppy').value=st.x.sloppy; $('vXSloppy').textContent=pct(st.x.sloppy);
   { const W=markers.what||'color', Z=markers.zones||0;
     $('xFill').value=st.x.fillCover; $('vXFill').textContent=pct(st.x.fillCover); $('xFillBox').style.display=W==='fill'?'flex':'none'; $('xZoneBox').style.display=W==='color'?'flex':'none';
     $('xN').max=Math.max(1,Math.min(6,Z)); $('xN').value=Math.min(st.x.n,Math.max(1,Z)); $('vXN').textContent=Z?`${Math.min(st.x.n,Z)} de ${Math.min(6,Z)}`:'sin zonas'; $('xN').disabled=Z<=1;
     const kb=$('xPal').querySelector('[data-v="kit"]'); if(kb) kb.textContent=xKitName(); $('xBoxLbl').textContent=xKitName()+' en la caja';
     if(markers.rows) renderXPlates(); }
-  for(const id of ['frameAsp','tech','sMode','sBridges','sColors','sAccent','sCloud','xMode','xHand','xWhat','xPal','inkMode','screen','reprint','fmt']){ const el=$(id); el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(el._get())))); }
+  for(const id of ['frameAsp','tech','sMode','sBridges','sColors','sAccent','sCloud','xMode','xAng','xHand','xWhat','xPal','inkMode','screen','reprint','fmt']){ const el=$(id); el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(el._get())))); }
   document.querySelectorAll('#papers .paper').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===st.paper)));
   $('paperCustom').value=st.paperHex; $('paperName').textContent=PAPERS[st.paper]?.name||'A medida';
   $('maxInks').value=st.maxInks; $('vMax').textContent=st.maxInks;
@@ -5094,7 +5095,7 @@ async function viewSrc(pw){ if(pw<=prevSrc.width) return prevSrc; if(!dior) retu
 let pend=null, saveT=0; function schedule(){ clearTimeout(pend); pend=setTimeout(renderPreview, 90); clearTimeout(saveT); saveT=setTimeout(lastSave, 600); }
 function lastSave(){ try{ const c=JSON.parse(JSON.stringify(st)); c.x.over={}; localStorage.setItem('srl-ultimo', JSON.stringify(c)); }catch(_){} }
 function lastLoad(){ try{ const c=JSON.parse(localStorage.getItem('srl-ultimo')||'null'); if(!c||typeof c!=='object') return false;
-  for(const k of Object.keys(c)){ if(k in st) st[k] = (st[k]&&typeof st[k]==='object'&&!Array.isArray(st[k])) ? Object.assign(st[k], c[k]) : c[k]; } st.x.over={}; return true; }catch(_){ return false; } }
+  for(const k of Object.keys(c)){ if(k in st) st[k] = (st[k]&&typeof st[k]==='object'&&!Array.isArray(st[k])) ? Object.assign(st[k], c[k]) : c[k]; } st.x.over={}; st.x.photoAng=snapAng(st.x.photoAng); return true; }catch(_){ return false; } }
 async function renderPreview(){
   if(!eng||!img||!inks||nav) return; stopPlay();
   if(renderAbort) renderAbort.abort(); const ac=new AbortController(); renderAbort=ac; const seq=++renderSeq;
@@ -5464,7 +5465,7 @@ const MINE_KEY='srl-estilos', TECH_NAME={riso:'Riso',xerox:'Fotocopia',stencil:'
 function mineLoad(){ try{ const a=JSON.parse(localStorage.getItem(MINE_KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(_){ return []; } }
 function mineStore(a){ try{ localStorage.setItem(MINE_KEY,JSON.stringify(a)); return true; }catch(_){ $('status').textContent='Este navegador no deja guardar estilos (modo privado o almacenamiento bloqueado).'; return false; } }
 function mineSnap(){ const c=JSON.parse(JSON.stringify(st)); delete c.sheet; delete c.customMm; delete c.fmt; if(c.x) c.x.over={}; return c; }
-function mineApply(p){ const c=JSON.parse(JSON.stringify(p.st)); if(c.x&&c.x.photoAng==null) c.x.photoAng=XANG; Object.assign(st,c); st.x.over={};
+function mineApply(p){ const c=JSON.parse(JSON.stringify(p.st)); if(c.x) c.x.photoAng=snapAng(c.x.photoAng); Object.assign(st,c); st.x.over={};
   renderStyles(); if(st.tech==='xerox') updateMarkers(); else updateInks(true); syncUI(); schedule(); $('status').textContent='Estilo «'+p.name+'» aplicado'; }
 function renderMine(){ const a=mineLoad(), g=$('mine'); g.innerHTML=''; $('mineLbl').hidden=!a.length;
   a.forEach((p,i)=>{ const d=document.createElement('div'); d.className='myChip';
