@@ -4,7 +4,7 @@ Riso, fotocopia y stencil para cualquier ilustración. Una sola página, sin ser
 
 - Abre una imagen o un proyecto `.dior` de Diorame (el dibujo se redibuja en vectorial a cualquier tamaño; encuadre con zoom y paneo: mientras te mueves ves la última impresión reencuadrada, y al parar se recalcula a la resolución de tu pantalla) y elige técnica y estilo.
 - Las imágenes se encuadran igual (zoom, paneo y proporciones); con un bitmap se indican los ppp efectivos del recorte sobre la hoja elegida. Los SVG se redibujan nítidos.
-- La hoja manda: el encuadre (barra superior) arranca en «Hoja» y la exportación es la hoja entera (A4 a 300 ppp = 2480×3508). Con otra proporción (Dibujo, 1:1, 4:5) se elige «Recortar a la hoja» o «Encajar con margen» (la imagen entera dentro de la hoja; alrededor, papel).
+- La hoja manda: la exportación es siempre la hoja entera (A4 a 300 ppp = 2480×3508). El encuadre (barra superior) arranca en «Hoja»; con otra proporción (Dibujo, 1:1, 4:5) se elige «Recortar a la hoja» (el encuadre se recorta para llenarla) o «Encajar con margen» (el encuadre entero dentro; alrededor, papel).
 - El panel controla el aspecto; la salida va en su pie fijo: Imagen (formato, «Salida ▴» con hoja, orientación, encaje, resolución y lo-fi) o Animación (la vista previa reimprime en bucle; vídeo MP4 o GIF).
 - Fotocopia en modo Foto: tamaño de la trama (5–80 lpi, deslizador logarítmico) y ángulo de las líneas (0°, 15°, 45°, 75°, 90° y 135°) a la vista.
 - «Original» (antes «Sin efecto») exporta el dibujo original en alta, sin tratamiento (solo `.dior` y SVG).
