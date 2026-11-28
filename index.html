@@ -174,7 +174,7 @@ aside{position:absolute;z-index:50;top:64px;right:12px;bottom:12px;width:var(--p
 
 /* ── secciones: separador de panel + etiqueta de grupo */
 section{display:flex;flex-direction:column;gap:8px;padding:10px 4px 12px;border-top:1px solid var(--di-border)}
-.panelBody>section:first-child{border-top:0;padding-top:4px}
+.panelBody>section:first-child{border-top:0;padding-top:12px}   /* v23.26: sin título de panel */
 section>h2{margin:0;font:600 10px var(--di-font-num);letter-spacing:.05em;color:var(--di-text-muted);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 section>h2 span,.lbl output{font:600 10px var(--di-font-num);letter-spacing:0;color:var(--di-purple);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* v23.21 — contador «− N +» en la cabecera de la sección de colores: no se mueve al crecer la lista. Misma altura con y sin él */
@@ -361,7 +361,6 @@ details[open]>summary::after{transform:rotate(180deg)}
 
 <div id="app">
 <aside aria-label="Ajustes">
-  <div class="panelHead"><h1>Super Riso</h1></div>
   <div class="panelBody">
 
 
@@ -504,7 +503,7 @@ details[open]>summary::after{transform:rotate(180deg)}
   <section class="ptex" aria-label="Textura del papel">
     <h2>Textura del papel <span id="ptexName"></span></h2>
     <div class="grid4" id="ptex"></div>
-    <div class="lbl"><span>Intensidad</span><output id="vPtex"></output></div>
+    <div class="lbl"><span>Intensidad de la textura</span><output id="vPtex"></output></div>
     <input type="range" id="ptexAmt" min="0" max="2" step=".05" aria-label="Intensidad de la textura">
   </section>
   <div id="panelSpacer" aria-hidden="true" style="flex:none;height:0"></div>
@@ -550,12 +549,12 @@ details[open]>summary::after{transform:rotate(180deg)}
   <div class="orow sub"><span></span><div class="seg" id="pppOther" aria-label="Otra resolución"></div></div>
   <div class="orow"><span></span><label class="ck"><input type="checkbox" id="upscale"> Píxel nítido (lo-fi)</label></div>
   <div class="orow"><span>Formato</span><div class="seg" id="fmt" aria-label="Formato de imagen"></div></div>
-  <div class="orow fx"><span>Más salidas</span><div class="row"><button class="btn" id="expRun2">Tirada ×4 (.zip)</button><button class="btn riso" id="expPlates2">Planchas (.zip)</button></div></div>
+  <div class="orow fx"><span>Más salidas</span><div class="row"><button class="btn" id="expRun2">4 tiradas (.zip)</button><button class="btn riso" id="expPlates2">Planchas (.zip)</button></div></div>
   <div class="res" id="outRes"></div>
 </div>
 <div class="opop" id="moreMenu" role="menu" aria-label="Más salidas" hidden>
   <div class="ph"><span>Más salidas</span><button class="act" id="moreX" aria-label="Cerrar">×</button></div>
-  <button class="btn fx" id="expRun" title="La tirada actual y las tres siguientes, en el formato elegido">Tirada ×4 (.zip)</button>
+  <button class="btn fx" id="expRun" title="La tirada actual y las tres siguientes, en el formato elegido">4 tiradas (.zip)</button>
   <div class="row riso"><select id="plateMode" aria-label="Tipo de planchas"><option value="tone">Planchas en tono continuo</option><option value="screen">Planchas con trama</option></select><button class="btn" id="expPlates">Planchas (.zip)</button></div>
   <p class="note riso">Las planchas en <b>tono continuo</b> sirven para imprimir en una riso de verdad: la máquina pone su propia trama. Negro = tinta.</p>
 </div>
@@ -4816,7 +4815,7 @@ const SSTYLES={
   canvas: {label:'Lienzo limpio',     hint:'B/N sobre lienzo',           s:{mode:'tone',n:1,dark:.5,cut:.25,bridges:false,load:.75,lift:.15,over:.15,drips:0,splat:0,sloppy:.15,accent:false,cloud:'none',sup:'canvas'}},
   wall:   {label:'Retrato en muro',   hint:'Goteras y niebla',           s:{mode:'tone',n:1,dark:.5,cut:.35,bridges:false,load:.75,lift:.55,over:.45,drips:.6,splat:.15,sloppy:.35,accent:false,cloud:'none',sup:'wall'}},
   layers: {label:'Multicapa',         hint:'3 grises desregistrados',    s:{mode:'tone',n:3,dark:.5,cut:.35,bridges:false,load:.7,lift:.35,over:.3,drips:.25,splat:.1,sloppy:.45,accent:false,cloud:'none',sup:'wallw'}},
-  accent: {label:'Acento de color',   hint:'B/N + un color',             s:{mode:'tone',n:1,dark:.5,cut:.3,bridges:false,load:.75,lift:.2,over:.2,drips:.05,splat:0,sloppy:.2,accent:true,cloud:'none',sup:'paper'}},
+  accent: {label:'Toque de color',    hint:'B/N + un color',             s:{mode:'tone',n:1,dark:.5,cut:.3,bridges:false,load:.75,lift:.2,over:.2,drips:.05,splat:0,sloppy:.2,accent:true,cloud:'none',sup:'paper'}},
   color:  {label:'Capas de color',    hint:'Colores del dibujo + negro', s:{mode:'color',n:3,dark:.5,cut:.35,bridges:false,load:.75,lift:.3,over:.3,drips:.3,splat:.2,sloppy:.4,accent:false,cloud:'none',sup:'wallw'}},
   street: {label:'Callejero sucio',   hint:'Levantada, salpicones',      s:{mode:'tone',n:2,dark:.55,cut:.4,bridges:false,load:.65,lift:.85,over:.7,drips:.75,splat:.7,sloppy:.7,accent:false,cloud:'color',cloudHex:'#16a3a3',sup:'wall'}},
   bridges:{label:'Plantilla de letras',hint:'Corte con puentes',         s:{mode:'tone',n:1,dark:.5,cut:.2,bridges:true,load:.8,lift:.25,over:.2,drips:.1,splat:0,sloppy:.2,accent:false,cloud:'none',sup:'paper'}},
@@ -4922,7 +4921,8 @@ function factoryRef(t,k){ if(!STYLE_OF[t]()[k]) return null; const save=JSON.par
   for(const q of Object.keys(st)) delete st[q]; Object.assign(st,save); return r; }
 function initRefs(fresh){ let saved=null; try{ saved=JSON.parse(localStorage.getItem('srl-ref')||'null'); }catch(_){}
   for(const t of TECHS){ if(fresh&&REF[t]) continue; const s=saved&&saved[t];
-    REF[t]= s&&s.snap&&(s.mine||s.key===styleKeyOf(t)) ? s : factoryRef(t,styleKeyOf(t)); } }
+    REF[t]= s&&s.snap&&(s.mine||s.key===styleKeyOf(t)) ? s : factoryRef(t,styleKeyOf(t));
+    if(REF[t]&&!REF[t].mine&&STYLE_OF[t]()[REF[t].key]) REF[t].name=STYLE_OF[t]()[REF[t].key].label; } }
 function restoreRef(t){ const r=REF[t]; if(!r) return; const c=JSON.parse(JSON.stringify(r.snap));
   if('ptex' in c){ st.ptex=c.ptex; st.ptexAmt=c.ptexAmt; delete c.ptex; delete c.ptexAmt; }
   if(t==='riso'){ Object.assign(st,c); if(r.key) st.style=r.key; updateInks(true); }
