@@ -5030,7 +5030,7 @@ function sPaper(){ const p=analysis?analysis.srcPaper:[1,1,1]; return R.oklab(p)
 const sToneCache={};
 function sTones(n){ const k=imgName+'|'+(prevSrc&&prevSrc.width)+'|'+n; if(!sToneCache[k]) sToneCache[k]=prevSrc?R.stencilTones(palSrc(),sPaper(),n):Array.from({length:n},(_,i)=>(i+1)/(n+1)); return sToneCache[k]; }
 function sLayers(){ const s=st.s, sh=(s.dark-.5)*.5, cl=v=>Math.max(.03,Math.min(.95,v)); let L=[], accKey=null;
-  const pool=analysis?xPool():[];
+  const pool=analysis?(s.mode==='color'?xZones():xPool()):[];   // v23.28: «Por colores» por importancia con colores exactos
   if(s.mode==='tone'){ const n=s.n; const base=sTones(n);
     L=base.map((t,k)=>({kind:0,thr:cl(t-sh),hex:TONES[n][k],name:'Capa '+(k+1)}));
     if(s.accent&&pool.length){ accKey=pool[0]; L.push({kind:3,hex:s.colors==='own'?pool[0]:nearestSpray(pool[0]),name:'Acento'}); } }
@@ -5120,7 +5120,8 @@ function xPool(){ const P=R.oklab(analysis.srcPaper.map(v=>v));
     .sort((a,b)=>{ const A=R.oklab(R.hex2rgb(a)),B=R.oklab(R.hex2rgb(b)); return Math.hypot(B[1],B[2])-Math.hypot(A[1],A[2]); }).slice(0,6); }
 // v23.28: con los colores exactos de un .dior, las zonas de Fotocopia van por la MISMA importancia que las tintas de Riso (∛área ×
 // ΔE00 a lo ya elegido, papel incluido), entre los colores que pueden ser zona (ni tóner oscuro ni casi papel, como xPool), hasta 6.
-// Sin ellos (bitmaps, Diorame sin paletteOf), xPool por croma, como hasta v23.27. Stencil sigue con xPool.
+// Sin ellos (bitmaps, Diorame sin paletteOf), xPool por croma, como hasta v23.27. Stencil «Por colores» usa xZones (el acento de
+// «Tonos» sigue siendo el color más vivo, xPool).
 function xZones(){ if(!(dior&&dior.pal&&palSrc()===dior.full)) return xPool(); const P=R.oklab(analysis.srcPaper.map(v=>v));
   return R.exactOrder(dior.pal, 6, h=>{ const L=R.oklab(R.hex2rgb(h)); return L[0]>.36 && Math.hypot(L[0]-P[0],L[1]-P[1],L[2]-P[2])>.08; }).map(k=>k.hex); }
 let xFillT=0;
@@ -5192,7 +5193,7 @@ function renderSPlates(){ const el=$('sPlates'); el.innerHTML=''; const {layers}
     d.querySelector('i').onclick=d.querySelector('span').onclick=e=>openSpray(e.target,i); el.appendChild(d); }
   // v23.21: el número es el de siempre (s.n: plantillas de tono, o colores sin contar el negro); acento, negro y nube no cuentan
   // v23.27: el contador es lo que hay de verdad (en «Por colores», los que da la imagen, hasta 3; el negro va aparte); s.n se conserva
-  const avail=s.mode==='color'?Math.min(3,analysis?xPool().length:3):4, n=Math.min(s.n,avail);
+  const avail=s.mode==='color'?Math.min(3,analysis?xZones().length:3):4, n=Math.min(s.n,avail);
   $('sColCount').textContent= !avail ? 'sin colores' : '';
   setCounter('cntS',{n:Math.max(1,n), min:1, max:Math.max(1,avail), cap:s.mode==='color'&&avail<3, off:!avail, tip:s.mode==='color'?'Colores del dibujo (el negro va aparte)':'Número de colores: una plantilla por color'}); }
 function openSpray(anchor, idx){ const pop=$('pop'); pop.className=''; pop.innerHTML=`<p><span>Color del spray</span><button class="btn" id="popX">×</button></p><div class="lib"></div>`;
