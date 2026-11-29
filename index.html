@@ -1444,9 +1444,9 @@ function pickInks(src, mode, maxN, paperMode=1){
 // igual en cada apertura, y los acentos pequeños cuentan. Bitmaps: analyze, sin cambios.
 //  · candidatas: las 'ink'; el fondo también si NO es papel (mismo criterio que analyze: un fondo de color es tinta). Se funden solo
 //    las casi idénticas (ΔE00 < 2) y se quitan las que no se distinguen del papel (ΔE00 < 5: una tinta así no se ve al imprimirla).
-//  · orden: la 1.ª, la de más área; después, la de más IMPORTANCIA = ∛área × ΔE00 a lo más parecido que ya hay (papel y tintas
+//  · orden: cada tinta, también la 1.ª, es la de más IMPORTANCIA = ∛área × ΔE00 a lo más parecido que ya hay (papel y tintas
 //    elegidas). La raíz cúbica aplana el área (1000 veces menos área pesa 10 veces menos): un acento pequeño y muy distinto entra
-//    antes que un tono casi igual a otro ya elegido.
+//    antes que un tono casi igual a otro ya elegido, y la 1.ª es la línea oscura, no un fondo claro (Monotinta).
 //  · oscuros como en analyze: dos tintas oscuras gemelas (tooClose entre oscuros) no salen juntas; entra la primera.
 function lab76(c){ const [r,g,b]=lin(c), f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
   const X=f((.4124*r+.3576*g+.1805*b)/.95047), Y=f(.2126*r+.7152*g+.0722*b), Z=f((.0193*r+.1192*g+.9505*b)/1.08883); return [116*Y-16,500*(X-Y),200*(Y-Z)]; }
@@ -1459,17 +1459,17 @@ function de00(A,B){ const [L1,a1,b1]=A, [L2,a2,b2]=B, rad=Math.PI/180, C7=c=>Mat
   const RC=2*Math.sqrt(C7(Cp)/(C7(Cp)+C7(25))), SL=1+.015*(Lm-50)*(Lm-50)/Math.sqrt(20+(Lm-50)*(Lm-50)), SC=1+.045*Cp, SH=1+.015*Cp*T, RT=-Math.sin(2*dT*rad)*RC;
   return Math.sqrt(Math.pow(dL/SL,2)+Math.pow(dC/SC,2)+Math.pow(dH/SH,2)+RT*(dC/SC)*(dH/SH)); }
 // → [{hex, c, area, imp}] en orden de entrada (como mucho maxN)
-function exactOrder(pal, maxN=MAXI){
+function exactOrder(pal, maxN=MAXI, keep=null){   // keep(hex): solo esos colores (las zonas de Fotocopia)
   const paperLike=e=>{ const L=oklab(hex2rgb(e.hex)), C=Math.hypot(L[1],L[2]); return e.role==='paper' && (L[0]>.8&&C<.035&&e.area>.04 || L[0]>.86&&C<.03&&e.area>.015); };
   const pe=pal.find(paperLike), P=lab76(hex2rgb(pe?pe.hex:'#ffffff')), reps=[];
-  for(const e of pal.filter(e=>e!==pe&&e.area>0&&/^#[0-9a-f]{6}$/i.test(e.hex)).sort((a,b)=>b.area-a.area||(a.hex<b.hex?-1:a.hex>b.hex?1:0))){
+  for(const e of pal.filter(e=>e!==pe&&e.area>0&&/^#[0-9a-f]{6}$/i.test(e.hex)&&(!keep||keep(e.hex))).sort((a,b)=>b.area-a.area||(a.hex<b.hex?-1:a.hex>b.hex?1:0))){
     const c=hex2rgb(e.hex), C=lab76(c); if(de00(C,P)<5) continue;
     const r=reps.find(r=>de00(r.C,C)<2); if(r){ r.area+=e.area; continue; }
     reps.push({hex:e.hex.toLowerCase(), c, area:e.area, C, L:oklab(c)}); }
   const twin=(a,b)=>{ const m=Math.min(a[0],b[0]); return m<.4 && dP(a,b) < .12+.055*Math.max(0,Math.min(1,(.4-m)/.2)); };   // el tooClose de analyze, solo entre oscuros
   const out=[]; let left=reps;
   while(out.length<maxN && left.length){ let bi=0, bs=-1;
-    left.forEach((k,i)=>{ const s= out.length ? Math.cbrt(k.area)*Math.min(de00(k.C,P),...out.map(o=>de00(o.C,k.C))) : k.area; if(s>bs){bs=s;bi=i;} });
+    left.forEach((k,i)=>{ const s=Math.cbrt(k.area)*Math.min(de00(k.C,P),...out.map(o=>de00(o.C,k.C))); if(s>bs){bs=s;bi=i;} });
     const k=left[bi]; k.imp=bs; out.push(k); left=left.filter(q=>q!==k&&!twin(q.L,k.L)); }
   return out.map(k=>({hex:k.hex, c:k.c, area:k.area, imp:k.imp})); }
 // como pickInks, con las candidatas exactas en vez de los grupos del k-means; srcPaper, el del dibujo (analyze)
@@ -5118,6 +5118,11 @@ function assignKeys(pool, chosen){ const K=pool.map(h=>R.oklab(R.hex2rgb(h))), C
 function xPool(){ const P=R.oklab(analysis.srcPaper.map(v=>v));
   return pickPal('own',8).inks.filter(h=>{ const L=R.oklab(R.hex2rgb(h)); return L[0]>.36 && Math.hypot(L[0]-P[0],L[1]-P[1],L[2]-P[2])>.08; })
     .sort((a,b)=>{ const A=R.oklab(R.hex2rgb(a)),B=R.oklab(R.hex2rgb(b)); return Math.hypot(B[1],B[2])-Math.hypot(A[1],A[2]); }).slice(0,6); }
+// v23.28: con los colores exactos de un .dior, las zonas de Fotocopia van por la MISMA importancia que las tintas de Riso (∛área ×
+// ΔE00 a lo ya elegido, papel incluido), entre los colores que pueden ser zona (ni tóner oscuro ni casi papel, como xPool), hasta 6.
+// Sin ellos (bitmaps, Diorame sin paletteOf), xPool por croma, como hasta v23.27. Stencil sigue con xPool.
+function xZones(){ if(!(dior&&dior.pal&&palSrc()===dior.full)) return xPool(); const P=R.oklab(analysis.srcPaper.map(v=>v));
+  return R.exactOrder(dior.pal, 6, h=>{ const L=R.oklab(R.hex2rgb(h)); return L[0]>.36 && Math.hypot(L[0]-P[0],L[1]-P[1],L[2]-P[2])>.08; }).map(k=>k.hex); }
 let xFillT=0;
 // COLOR A MANO — un solo modelo: cada fila es una ZONA del dibujo (su color original → el color con que se pinta).
 // Cambiar una fila solo cambia esa zona. En «Huecos en blanco» no hay zonas de color: las filas son la caja de rotuladores,
@@ -5135,7 +5140,7 @@ function xOverBind(zones){ const Z=zones.map(h=>R.oklab(R.hex2rgb(h))), pairs=[]
   for(const [,k,i] of pairs){ if(zk[i]!==null||done.has(k)) continue; zk[i]=k; done.add(k); }
   return zk; }
 function updateMarkers(){ if(!img) return; if(!analysis) analysis=pickPal('own',8);
-  const x=st.x, pool=xPool(), what=xWhatNow(pool); let rows, keys=null, rm;
+  const x=st.x, pool=xZones(), what=xWhatNow(pool); let rows, keys=null, rm;
   if(what==='fill'){ const box=(x.box&&x.box.length?x.box:autoFill().slice(0,3)).slice(0,6);
     rows=box.map((m,i)=>({box:i,name:m[0],hex:m[1]}));
     rm=R.regionMaps(prevSrc,{fill:true,nk:rows.length,srcPaper:analysis.srcPaper,cover:x.fillCover,seed:x.fillSeed}); }
