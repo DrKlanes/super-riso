@@ -4,8 +4,8 @@ Riso, fotocopia y stencil para cualquier ilustración. Una sola página, sin ser
 
 - Abre una imagen o un proyecto `.dior` de Diorame (el dibujo se redibuja en vectorial a cualquier tamaño; encuadre con zoom y paneo: mientras te mueves ves la última impresión reencuadrada, y al parar se recalcula a la resolución de tu pantalla) y elige técnica y estilo.
 - Las imágenes se encuadran igual (zoom, paneo y proporciones); con un bitmap se indican los ppp efectivos del recorte sobre la hoja elegida. Los SVG se redibujan nítidos.
-- La hoja manda: la exportación es siempre la hoja entera (A4 a 300 ppp = 2480×3508). El encuadre (barra superior) arranca en «Hoja»; con otra proporción (Dibujo, 1:1, 4:5) se elige «Recortar a la hoja» (el encuadre se recorta para llenarla) o «Encajar con margen» (el encuadre entero dentro; alrededor, papel).
-- El panel controla el aspecto; la salida va en su pie fijo: Imagen (formato, «Salida ▴» con hoja, orientación, encaje, resolución y lo-fi) o Animación (la vista previa reimprime en bucle; vídeo MP4 o GIF).
+- La forma manda: la exportación es siempre la forma elegida en la barra superior. Arranca en «A ↕» o «A ↔», la que mejor va con el dibujo, con el dibujo entero dentro (desde Diorame, en la vista que tenías en DRAW); también hay Libre (la del dibujo o la imagen), 1:1, 4:5, 5:4, 9:16 y 16:9. Lo que queda dentro de la forma y fuera del dibujo (al alejar) es papel; «Ver todo» lo vuelve a encajar entero.
+- El panel controla el aspecto; la salida va en su pie fijo: Imagen (formato y «Salida ▴»: «Cabe en» una hoja de A6 a A2, donde la pieza ocupa lo máximo sin salirse, o «Medida» con el lado largo en mm; resolución y píxel nítido lo-fi. 4:5 en A4 a 300 ppp = 2480×3100) o Animación (la vista previa reimprime en bucle; vídeo MP4 o GIF).
 - Fotocopia en modo Foto: tamaño de la trama (5–80 lpi, deslizador logarítmico) y ángulo de las líneas (0°, 15°, 45°, 75°, 90° y 135°) a la vista.
 - «Original» (antes «Sin efecto») exporta el dibujo original en alta, sin tratamiento (solo `.dior` y SVG).
 - Textura y color de papel, con el sistema de diseño de Diorame.
