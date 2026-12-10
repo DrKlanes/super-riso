@@ -17,6 +17,6 @@ Requisitos: un navegador con WebGL2 (Chrome, Edge, Firefox, Safari 15+).
 
 Créditos: motor propio (Dumaker). Papeles Reciclado, Kraft y Verjurado de [ambientCG](https://ambientcg.com) (CC0); Natural, Prensa, Acuarela y Washi generados por código (CC0). Lista de tintas riso: [riso-colors](https://github.com/mattdesl/riso-colors) (MIT, Matt DesLauriers).
 
-Web: https://super-riso.dumaker.com/ · v23.46
+Web: https://super-riso.dumaker.com/ · v23.47
 
 Problema conocido: almenas del Rotulador (mitigado en v23.9, aparcado): [docs/known-issues/marker-edges.md](https://github.com/DrKlanes/super-riso/blob/main/docs/known-issues/marker-edges.md).
