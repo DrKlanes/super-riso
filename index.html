@@ -6350,8 +6350,8 @@ function socPlan(vid){ const [a,b]=sheetExact()?pieceMM():frameDims(), q=vid?2:1
   if(st.upscale&&st.tech!=='orig'){ const [w,h]=capFit(rawSize()).map(v=>Math.max(16,v-v%q)), m=Math.floor(room(w,h)); if(m>=1) return {w,h,m,lofi:true}; }
   const k=room(a,b), r=v=>Math.max(16,Math.round(v*k/q)*q); return {w:r(a),h:r(b),m:1,lofi:false}; }
 const outPlan=()=>!img ? null : st.reprintFps>0 ? (st.loopFmt==='social'?socPlan(true):null) : st.fmt==='social' ? socPlan(false) : null;
-// px/mm al simular: la imagen, a 27 (a 20 quedan lunares tenues en la trama fina; más ya no se nota). El vídeo (ocho tiradas) y las tabletas, a 17
-function socK(W,H){ const fino=LOW_DEV||st.reprintFps>0?17:27; let k=Math.max(1,Math.ceil(fino/(W/printW()))); while(k>1&&W*k*H*k>SOC_AREA) k--; return k; }
+// px/mm al simular: 25 (a 20 quedan lunares tenues en la trama fina; más ya no se nota). Tabletas y móviles, 17
+function socK(W,H){ const fino=LOW_DEV?17:25; let k=Math.max(1,Math.ceil(fino/(W/printW()))); while(k>1&&W*k*H*k>SOC_AREA) k--; return k; }
 // qué proporciones publica Instagram enteras: 3:4 a 1,91:1 en el feed; 9:16 en Reels e historias
 function socNote(){ const {w,h}=outPlan(), r=w/h, e=.006; return Math.abs(r-9/16)<e ? 'soc.story' : r<3/4-e||r>1.91+e ? 'soc.crop' : ''; }
 // Reducción entera k con Lanczos (3 lóbulos) en luz lineal: conserva el contraste de la trama y no deja pasar lo que no cabe en el
