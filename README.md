@@ -11,6 +11,7 @@ Riso, fotocopia y stencil para cualquier ilustración. Una sola página, sin ser
 - Textura y color de papel, con el sistema de diseño de Diorame.
 - Desde Diorame, «Exportar › Super Riso ↗» abre el Lab con tu dibujo y el encuadre que estabas viendo; «‹ Diorame» cierra la pestaña del Lab y vuelve a la de Diorame (si el navegador no la deja cerrar, o abriste el Lab directamente, va a Diorame en la misma pestaña; avisa antes si hay cambios sin exportar).
 - Exporta PNG/JPG/WebP a cualquier tamaño de hoja y resolución, tiradas en .zip, planchas riso y vídeo de reimpresión. Mientras exporta, el panel queda en espera (no se puede cambiar nada a medias) y la lupa enseña exactamente lo que saldrá.
+- «Redes» saca la pieza lista para Instagram con el mismo encuadre, sin recortar: JPG de 1440 px de ancho y menos de 8 MB, o la reimpresión en MP4 a 24 fps y menos de 25 Mbit/s (se ve al ritmo elegido). Si la forma no encaja en Instagram, lo avisa.
 - En español e inglés (selector «ES | EN»; también `?lang=es|en`; si no, el idioma del navegador). Cada control tiene su ayuda: al pasar el ratón por el rótulo o, en pantallas táctiles, al tocarlo.
 
 Requisitos: un navegador con WebGL2 (Chrome, Edge, Firefox, Safari 15+).
