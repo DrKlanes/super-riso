@@ -6341,21 +6341,22 @@ function boxDown(c,k,lin=true){ if(k===1) return c; const W=Math.floor(c.width/k
 // v23.51 — «REDES»: UNA SALIDA MÁS (las de siempre no cambian), con lo que publica Meta para Instagram: JPG sRGB de hasta 1440 px de
 // ancho y menos de 8 MB, o MP4 H.264 a 24 fps (el mínimo es 23) por debajo de 25 Mbit/s. NUNCA recorta ni reencuadra: es el mismo
 // encuadre con otras medidas. A 1440 o 1080 px una hoja se queda en 4–7 px/mm: simular ahí da un moiré enorme (la trama cae entre
-// píxeles) y reducir por cajas se come el contraste. Se simula fino (SOC_PXMM, socK) y se reduce con Lanczos en luz lineal
+// píxeles) y reducir por cajas se come el contraste. Se simula fino (socK) y se reduce con Lanczos en luz lineal
 // (lanczosDown). socPlan: w × h es lo que se imprime; m, cuántas veces se amplía sin suavizar («Píxel nítido» en múltiplos
 // enteros; en ese caso manda la resolución elegida, como siempre).
-const SOC={img:[1440,2560], short:1080, long:1920, fps:24, jpg:8e6, rate:25e6}, SOC_PXMM=17, SOC_AREA=48e6;
+const SOC={img:[1440,2560], short:1080, long:1920, fps:24, jpg:8e6, rate:25e6}, SOC_AREA=48e6;
 function socPlan(vid){ const [a,b]=sheetExact()?pieceMM():frameDims(), q=vid?2:1;   // el vídeo, con lados pares (H.264 4:2:0)
   const room=(w,h)=>vid?Math.min(SOC.short/Math.min(w,h),SOC.long/Math.max(w,h)):Math.min(SOC.img[0]/w,SOC.img[1]/h);
   if(st.upscale&&st.tech!=='orig'){ const [w,h]=capFit(rawSize()).map(v=>Math.max(16,v-v%q)), m=Math.floor(room(w,h)); if(m>=1) return {w,h,m,lofi:true}; }
   const k=room(a,b), r=v=>Math.max(16,Math.round(v*k/q)*q); return {w:r(a),h:r(b),m:1,lofi:false}; }
 const outPlan=()=>!img ? null : st.reprintFps>0 ? (st.loopFmt==='social'?socPlan(true):null) : st.fmt==='social' ? socPlan(false) : null;
-function socK(W,H){ let k=Math.max(1,Math.ceil(SOC_PXMM/(W/printW()))); while(k>1&&W*k*H*k>SOC_AREA) k--; return k; }
+// px/mm al simular: la imagen, a 27 (a 20 quedan lunares tenues en la trama fina; más ya no se nota). El vídeo (ocho tiradas) y las tabletas, a 17
+function socK(W,H){ const fino=LOW_DEV||st.reprintFps>0?17:27; let k=Math.max(1,Math.ceil(fino/(W/printW()))); while(k>1&&W*k*H*k>SOC_AREA) k--; return k; }
 // qué proporciones publica Instagram enteras: 3:4 a 1,91:1 en el feed; 9:16 en Reels e historias
 function socNote(){ const {w,h}=outPlan(), r=w/h, e=.006; return Math.abs(r-9/16)<e ? 'soc.story' : r<3/4-e||r>1.91+e ? 'soc.crop' : ''; }
 // Reducción entera k con Lanczos (3 lóbulos) en luz lineal: conserva el contraste de la trama y no deja pasar lo que no cabe en el
 // píxel de salida. Va por franjas (push, de arriba abajo; end devuelve el lienzo): la hoja simulada nunca existe entera en memoria,
-// y por eso una tableta simula tan fino como un ordenador.
+// y una tableta no choca con su tope de lienzo (OUT_AREA).
 function lanczosDown(W,H,k){ const N=6*k-k%2, o0=(k-N)/2, SW=W*k, SH=H*k, ker=new Float32Array(N); let sum=0;   // centrado en los k píxeles de cada píxel de salida
   for(let i=0;i<N;i++){ const x=(i+o0+.5-k/2)/k, p=Math.PI*x; ker[i]= Math.abs(x)<1e-9 ? 1 : 3*Math.sin(p)*Math.sin(p/3)/(p*p); sum+=ker[i]; } for(let i=0;i<N;i++) ker[i]/=sum;
   const o=document.createElement('canvas'); o.width=W; o.height=H; const ox=ctx2(o), L=W*3, hist=new Float32Array(N*L), pad=new Float32Array((SW+N)*3), P0=-o0;
