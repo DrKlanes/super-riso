@@ -13,6 +13,7 @@ Riso, fotocopia y stencil para cualquier ilustración. Una sola página, sin ser
 - Exporta PNG/JPG/WebP a cualquier tamaño de hoja y resolución, tiradas en .zip, planchas riso y vídeo de reimpresión. Mientras exporta, el panel queda en espera (no se puede cambiar nada a medias) y la lupa enseña exactamente lo que saldrá.
 - «Redes» saca la pieza lista para Instagram con el mismo encuadre, sin recortar: JPG de 1440 px de ancho y menos de 8 MB, o la reimpresión en MP4 a 24 fps y menos de 25 Mbit/s (se ve al ritmo elegido). Si la forma no encaja en Instagram, lo avisa.
 - En español e inglés (selector «ES | EN»; también `?lang=es|en`; si no, el idioma del navegador). Cada control tiene su ayuda: al pasar el ratón por el rótulo o, en pantallas táctiles, al tocarlo.
+- Interfaz nueva, a prueba: se abre con `?interfaz=nueva` en la dirección. Sin eso, la página es la de siempre y no descarga nada más.
 
 Requisitos: un navegador con WebGL2 (Chrome, Edge, Firefox, Safari 15+).
 
