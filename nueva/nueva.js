@@ -140,10 +140,10 @@ const corte=h('div',{id:'nuCorte',role:'slider',tabindex:0},h('i'),h('span'),h('
 nu.append(top_,pBajo,pan,PAN.lab,PAN.for,av,nom,pVuelve); document.body.append(nu); $('stage').append(corte);
 
 // ── por pantalla: dónde va la consola, de cuántas columnas, y el hueco que le queda a la hoja
-function modo(){ const W=innerWidth,H=innerHeight, vert=W<700&&H>W||H>W*1.02, dos=vert?W>=700:W>=1600, amplia=dos&&!vert&&W>=2300&&W/H>2.2; return {W,H,vert,dos,amplia,ancho:vert?W-20:amplia?952:dos?800:328,alto:vert?Math.round(H*(W<700?.56:.5)):H-20}; }
+const modo=espera.modo;
 function hueco(){ const m=modo(); if(nu.classList.contains('oculta')) return {t:18,r:18,b:18,l:18}; const rat=previewW?previewW/previewH:1.414, area=p=>{ const w=m.W-p.l-p.r,hh=m.H-p.t-p.b; if(w<80||hh<80) return 0; const x=Math.min(w,hh*rat); return x*x/rat; };
   const r=m.vert?12:m.ancho+22, b=m.vert?m.alto+20:12; return [{t:60,r,b:b+10+Math.max(40,pBajo.offsetHeight),l:12},{t:60,r:r+pBajo.lastChild.offsetWidth+12,b,l:12+pBajo.firstChild.offsetWidth+12}].sort((p,q)=>area(q)-area(p))[0]; }
-function sitio(anima=true){ const m=modo(), R=document.documentElement; nu.dataset.modo=(m.vert?'vert':'lado')+(m.dos?' dos':' una'); nu.toggleAttribute('data-amplia',m.amplia); R.style.setProperty('--con',(m.vert?0:m.ancho+10)+'px'); R.style.setProperty('--ancho',m.ancho+'px'); R.style.setProperty('--alto',m.alto+'px'); R.style.setProperty('--suelo',(m.vert?m.alto+10:0)+'px');
+function sitio(anima=true){ espera.sitio(nu.classList.contains('oculta')); const m=modo(), R=document.documentElement; nu.dataset.modo=(m.vert?'vert':'lado')+(m.dos?' dos':' una'); nu.toggleAttribute('data-amplia',m.amplia); R.style.setProperty('--con',(m.vert?0:m.ancho+10)+'px'); R.style.setProperty('--ancho',m.ancho+'px'); R.style.setProperty('--alto',m.alto+'px'); R.style.setProperty('--suelo',(m.vert?m.alto+10:0)+'px');
   const sc=$('scroller'), s=$('stage'), a=s.getBoundingClientRect(), p=hueco(), pad=`calc(env(safe-area-inset-top,0px) + ${p.t}px) ${p.r}px calc(env(safe-area-inset-bottom,0px) + ${p.b}px) ${p.l}px`;
   if(sc._pad===pad) return; sc._pad=pad; sc.style.padding=pad; layout(); const b=s.getBoundingClientRect(); if(!anima||!a.width||!b.width||matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   s.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width})`},{transform:'none'}],{duration:260,easing:'cubic-bezier(.32,.72,0,1)'}); }
@@ -426,6 +426,7 @@ let vivoYa=null; async function vivo(){ while(!dior) await new Promise(r=>setTim
     while(dior===d&&(nav||fPtr.size||impresas||exporting||anda()||loupeOn)) await new Promise(r=>setTimeout(r,60)); if(dior!==d||d.vector) return;
     const k=fr.width/d.fr.width, v=d.view, toca=labDirty(), f0=fitAll(d.fr,v.w/v.h), igual=Math.abs(v.w-f0.w)<.5&&Math.abs(v.x-f0.x)<.5&&Math.abs(v.y-f0.y)<.5; Object.assign(d,{M,proj,fr,full,bg:`rgb(${q[0]},${q[1]},${q[2]})`,vector:true}); d.view=igual?fitAll(fr,shapeRatio(d.asp,fr)):clampView(reshape({x:v.x*k,y:v.y*k,w:v.w*k,h:v.h*k},shapeRatio(d.asp,fr)),fr); hiCache=pvCache=null; snap=painted=null;
     syncUI(); await applyFrame(); if(!toca) markClean(); }catch(e){ vivoYa=null; d.viene=false; console.warn('[ejemplo] sigue la imagen',e); } }
+const wb0=waitBegin; waitBegin=function(){ espera.carga(); wb0(); };   // la espera es la de Diorame: espera.js
 const ej0=openSample; openSample=async function(){ await ej0(); vivo(); }; vivo();
 window.nu={panel,anima,ritmo,vivo,FAMILIAS,compara,oculta,ponDest,pruebas,abreCarta,cierraCarta,pliega,ve,FILA,GR,cambiado,estado:()=>({sel,cartaAb,abierto,dest,puestos})};
 })();

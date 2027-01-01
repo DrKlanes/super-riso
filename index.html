@@ -22,7 +22,9 @@
 <!-- v23.13 · «‹ Diorame» funciona: cierra la pestaña del Lab (o va a Diorame en ella si no se puede), con aviso si hay cambios sin exportar. -->
 <!-- v23.12 · estado de carga a pantalla completa cuando la escena llega desde Diorame (?from=diorame, o una escena enviada a
      una pestaña ya abierta). Va lo primero del body para pintarse con los primeros bytes de la página; sin imagen de ejemplo. -->
-<style>
+<script>var NUEVA=new URLSearchParams(location.search).get('interfaz')==='nueva', ESPERA;   // la interfaz nueva espera con la lechuza de Diorame (nueva/espera.js), no con esta hoja
+if(NUEVA){ ESPERA=['owl-wait-shadow','owl-wait'].map(function(n){ var m=new Image(); m.src='nueva/'+n+'.webp?v=6c3170dfd4'; return m; });
+  document.write('<script src="nueva/espera.js?v=6c3170dfd4" onerror="NUEVA=false"><\/script>'); }</script><style>
 #dioLoad{position:fixed;inset:0;z-index:900;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;
   background:#d9d9d7;color:rgb(26,26,26);font:600 13px/1.45 'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;text-align:center;opacity:1;transition:opacity .35s ease}
 :root[data-theme="dark"] #dioLoad{background:#0e0e0e;color:rgba(255,255,255,.85)}
@@ -48,6 +50,7 @@
 <div id="dioLoad" role="status" aria-live="polite"><div class="sheet" aria-hidden="true"><i class="ink"></i><i class="ink"></i><i class="ink"></i></div>
   <p id="dioPhase"></p><p id="dioSub" hidden></p><div id="dioActs" hidden></div></div>
 <script>
+if(window.espera) espera(document.getElementById('dioLoad'));
 // v23.32 — IDIOMA (es / en). Todos los textos visibles salen de dos diccionarios: studio\i18n\textos.js y ayudas.js (guardia
 // measure\guards\i18n.mjs). Manda ?lang=es|en; si no, localStorage «srl-lang»; si no, el idioma del navegador (es* → es; otro → en).
 // Super Riso Lab · TEXTOS DE LA INTERFAZ, una entrada por texto: { es, en }. Las ayudas van aparte, en ayudas.js.
@@ -1238,10 +1241,9 @@ section>h2.cnt>span.hl{margin-left:0}
 </style>
 <!-- Interfaz nueva, a prueba: apagada de fábrica. Solo se abre con ?interfaz=nueva en la dirección; el navegador no lo recuerda.
      Apagada, no se descarga nada de nueva/ y la página es la de siempre. Su código: studio\nueva\. El motor y el estado son los mismos. -->
-<script>var NUEVA=new URLSearchParams(location.search).get('interfaz')==='nueva';
-if(NUEVA){ document.querySelectorAll('link[rel*=icon]').forEach(function(l){ l.remove(); });
+<script>if(NUEVA){ document.querySelectorAll('link[rel*=icon]').forEach(function(l){ l.remove(); });
   [['icon','favicon-16.png','image/png','16x16'],['icon','favicon-32.png','image/png','32x32'],['icon','favicon.png','image/png','48x48'],['icon','favicon.svg','image/svg+xml','any'],['apple-touch-icon','apple-touch-icon.png']].forEach(function(q){ var l=document.createElement('link'); l.rel=q[0]; if(q[2]){ l.type=q[2]; l.setAttribute('sizes',q[3]); } l.href='nueva/'+q[1]; document.head.appendChild(l); });
-  document.write('<link id="nuevaCss" rel="stylesheet" onerror="this.remove();NUEVA=false" href="nueva/nueva.css?v=38108f5b9f">'); }</script>
+  document.write('<link id="nuevaCss" rel="stylesheet" onerror="this.remove();NUEVA=false" href="nueva/nueva.css?v=6c3170dfd4">'); }</script>
 
 <div id="app">
 <aside data-i18n-aria="aria.settings">
@@ -1419,7 +1421,7 @@ if(NUEVA){ document.querySelectorAll('link[rel*=icon]').forEach(function(l){ l.r
     <div class="pill" id="framePill" role="group" data-i18n-aria="top.shape" aria-disabled="true" data-help="h.frameOff"><span class="plbl"><span data-i18n="top.shape" data-fix="top.shape"></span></span><button class="act wl" id="shapeBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="frameAsp"><span class="shpBox"><i class="shp" id="shapeIco"></i></span><span id="shapeTxt">A ↕</span>▾</button><span class="vsep"></span><span id="frameZoom">—</span><button class="act wl" id="frameReset" data-help="h.fit"><span data-i18n="top.fit" data-fix="top.fit"></span></button><span id="frameInfo"></span></div>
     <div class="pill" id="themePill"><button class="act lang" type="button" data-lang="es" lang="es" data-i18n="lang.es" data-i18n-title="lang.esName"></button><span class="vsep lsep" aria-hidden="true"></span><button class="act lang" type="button" data-lang="en" lang="en" data-i18n="lang.en" data-i18n-title="lang.enName"></button><span class="vsep"></span><button class="act" id="thLight" data-i18n-title="theme.light" data-i18n-aria="theme.light"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4V6M12 18V20M4 12H6M18 12H20M6.2 6.2L7.6 7.6M16.4 16.4L17.8 17.8M6.2 17.8L7.6 16.4M16.4 7.6L17.8 6.2M15.6 12C15.6 13.99 13.99 15.6 12 15.6C10.01 15.6 8.4 13.99 8.4 12C8.4 10.01 10.01 8.4 12 8.4C13.99 8.4 15.6 10.01 15.6 12Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="act" id="thDark" data-i18n-title="theme.dark" data-i18n-aria="theme.dark"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18.45 13.65C16.95 16.65 13.95 18.65 10.95 18.45C6.45 18.15 4.15 12.85 6.45 9.15C8.15 6.45 10.95 5.15 13.45 5.65C10.95 7.65 10.75 11.85 12.95 13.65C14.45 14.85 16.75 14.85 18.45 13.65Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   </div>
-  <div id="scroller" class="wait"><div id="inkWait" role="status" aria-live="polite"><div class="sheet" aria-hidden="true"><i class="ink"></i><i class="ink"></i><i class="ink"></i></div><p id="inkWaitTxt" data-i18n="dio.prep"></p></div><div id="stage"><img id="orig" data-i18n-alt="orig.alt" alt=""><div id="view"><canvas id="c"></canvas></div><div id="animTag" hidden><i></i><span id="animTxt"></span></div><button type="button" id="sampleTag" hidden><span data-i18n="sample.tag" data-fix="sample.tag"></span></button></div></div>
+  <div id="scroller" class="wait"><div id="inkWait" role="status" aria-live="polite"><div class="sheet" aria-hidden="true"><i class="ink"></i><i class="ink"></i><i class="ink"></i></div><p id="inkWaitTxt" data-i18n="dio.prep"></p></div><script>if(window.espera) espera(document.getElementById('inkWait')); document.currentScript.remove();</script><div id="stage"><img id="orig" data-i18n-alt="orig.alt" alt=""><div id="view"><canvas id="c"></canvas></div><div id="animTag" hidden><i></i><span id="animTxt"></span></div><button type="button" id="sampleTag" hidden><span data-i18n="sample.tag" data-fix="sample.tag"></span></button></div></div>
   <div class="hud" id="hud"><span data-i18n="hud.original" data-fix="hud.original"></span><input id="split" type="range" min="0" max="100" value="0" data-i18n-aria="hud.compare" data-help="h.compare"><span data-i18n="hud.result" data-fix="hud.result"></span>
     <button class="act wl" id="loupeBtn" aria-pressed="false" data-help="h.loupe"><span data-i18n="hud.loupe" data-fix="hud.loupe"></span></button>
     <span class="vsep fx"></span><div class="tir fx"><span data-i18n="hud.run" data-fix="hud.run" data-help="h.run"></span><input type="number" id="seed" min="1" max="999" step="1" data-i18n-aria="hud.seedAria" data-help="h.run"><button class="act" id="reroll" data-i18n-aria="hud.reroll" data-help="h.reroll">↻</button></div></div>
@@ -7494,7 +7496,7 @@ function loadImg(s){ return new Promise((res,rej)=>{ const i=new Image(); i.onlo
 window.lab={ lang:setLang, sstyle:(k)=>{ st.tech='stencil'; renderStyles(); applySStyle(k); syncUI(); return renderPreview(); }, xstyle:(k)=>{ st.tech='xerox'; renderStyles(); applyXStyle(k); updateMarkers(); syncUI(); return renderPreview(); }, st, ready:()=>!!(eng&&inks&&previewW), render:renderPreview, apply:(o)=>{ Object.assign(st,o); updateInks(true); syncUI(); return renderPreview(); },
   style:(k)=>{ applyStyle(k); updateInks(true); syncUI(); return renderPreview(); }, loadFile, eng:()=>eng, img:()=>img, params, exportSize, printW };
 </script>
-<script>if(NUEVA) document.write('<script src="nueva/pictogramas.js?v=38108f5b9f"><\/script><script src="nueva/nueva.js?v=38108f5b9f" onerror="document.getElementById(\'nuevaCss\').remove()"><\/script>');</script>
+<script>if(NUEVA) document.write('<script src="nueva/pictogramas.js?v=6c3170dfd4"><\/script><script src="nueva/nueva.js?v=6c3170dfd4" onerror="document.getElementById(\'nuevaCss\').remove()"><\/script>');</script>
 
 </body>
 </html>
