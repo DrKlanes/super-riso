@@ -1241,7 +1241,7 @@ section>h2.cnt>span.hl{margin-left:0}
 <script>var NUEVA=new URLSearchParams(location.search).get('interfaz')==='nueva';
 if(NUEVA){ document.querySelectorAll('link[rel*=icon]').forEach(function(l){ l.remove(); });
   [['icon','favicon-16.png','image/png','16x16'],['icon','favicon-32.png','image/png','32x32'],['icon','favicon.png','image/png','48x48'],['icon','favicon.svg','image/svg+xml','any'],['apple-touch-icon','apple-touch-icon.png']].forEach(function(q){ var l=document.createElement('link'); l.rel=q[0]; if(q[2]){ l.type=q[2]; l.setAttribute('sizes',q[3]); } l.href='nueva/'+q[1]; document.head.appendChild(l); });
-  document.write('<link id="nuevaCss" rel="stylesheet" onerror="this.remove();NUEVA=false" href="nueva/nueva.css?v=6fa85f378e">'); }</script>
+  document.write('<link id="nuevaCss" rel="stylesheet" onerror="this.remove();NUEVA=false" href="nueva/nueva.css?v=38108f5b9f">'); }</script>
 
 <div id="app">
 <aside data-i18n-aria="aria.settings">
@@ -7494,7 +7494,7 @@ function loadImg(s){ return new Promise((res,rej)=>{ const i=new Image(); i.onlo
 window.lab={ lang:setLang, sstyle:(k)=>{ st.tech='stencil'; renderStyles(); applySStyle(k); syncUI(); return renderPreview(); }, xstyle:(k)=>{ st.tech='xerox'; renderStyles(); applyXStyle(k); updateMarkers(); syncUI(); return renderPreview(); }, st, ready:()=>!!(eng&&inks&&previewW), render:renderPreview, apply:(o)=>{ Object.assign(st,o); updateInks(true); syncUI(); return renderPreview(); },
   style:(k)=>{ applyStyle(k); updateInks(true); syncUI(); return renderPreview(); }, loadFile, eng:()=>eng, img:()=>img, params, exportSize, printW };
 </script>
-<script>if(NUEVA) document.write('<script src="nueva/pictogramas.js?v=6fa85f378e"><\/script><script src="nueva/nueva.js?v=6fa85f378e" onerror="document.getElementById(\'nuevaCss\').remove()"><\/script>');</script>
+<script>if(NUEVA) document.write('<script src="nueva/pictogramas.js?v=38108f5b9f"><\/script><script src="nueva/nueva.js?v=38108f5b9f" onerror="document.getElementById(\'nuevaCss\').remove()"><\/script>');</script>
 
 </body>
 </html>
