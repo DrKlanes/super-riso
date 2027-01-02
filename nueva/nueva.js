@@ -1,8 +1,8 @@
-/* Super Riso Lab, interfaz nueva: una consola con todos los ajustes a la vista. Va encima del Lab tal cual: no toca el motor ni el estado, mueve los mandos de siempre.
+/* Super Riso Lab, la interfaz: una consola con todos los ajustes a la vista. Va encima del Lab tal cual: no toca el motor ni el estado, mueve los mandos de siempre.
    Los controles de antes siguen en la página, ocultos: cada botón de aquí llama a su función o a su botón. */
 "use strict";
 (()=>{
-if(!NUEVA||!window.PICTOS){ const c=document.getElementById('nuevaCss'); if(c) c.remove(); return; }   // si no ha llegado todo, la interfaz de siempre
+if(!NUEVA||!window.PICTOS){ if(NUEVA) deSiempre(); return; }   // si no ha llegado todo, la interfaz de siempre
 const ES={estilos:'Estilos',guardar:'Guardar el mío',nombre:'Nombre',exportar:'Exportar',abrirTuya:'Abre tu imagen',tintas:'Tintas',color:'Color',relieve:'Relieve',otraTinta:'Otra tinta',cuantas:'Cuántas',cuantos:'Cuántos',
   hoja:'Hoja',prepara:'Preparando la técnica…',negro:'Negro del tóner',papelOscuro:'Papel oscuro',idioma:'Idioma',ocultar:'Ocultar los mandos',mostrar:'Mostrar los mandos',comparar:'Comparar con el original',lupa:'Lupa',animar:'Animar',ejemplo:'Dibujo de ejemplo',ejemploC:'Ejemplo',tirada:'Nueva tirada',lab:'Super Riso Lab',volver:'Volver a Diorame',
   soltar:'Devolver al estilo',iniciada:'Descarga iniciada',descargado:'Descargado',guardado:'Guardado',sinGuardar:'Sin guardar',lista:'Lista para guardar',guardarA:'Guardar',borrar:'Borrar estilo',quitar:'Quitar esta tinta',quitarC:'Quitar este color',devolver:'Devolver',
