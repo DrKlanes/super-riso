@@ -142,7 +142,8 @@ nu.append(top_,pBajo,pan,PAN.lab,PAN.for,av,nom,pVuelve); document.body.append(n
 // ── por pantalla: dónde va la consola, de cuántas columnas, y el hueco que le queda a la hoja
 const modo=espera.modo;
 function hueco(){ const m=modo(); if(nu.classList.contains('oculta')) return {t:18,r:18,b:18,l:18}; const rat=previewW?previewW/previewH:1.414, area=p=>{ const w=m.W-p.l-p.r,hh=m.H-p.t-p.b; if(w<80||hh<80) return 0; const x=Math.min(w,hh*rat); return x*x/rat; };
-  const r=m.vert?12:m.ancho+22, b=m.vert?m.alto+20:12; return [{t:60,r,b:b+10+Math.max(40,pBajo.offsetHeight),l:12},{t:60,r:r+pBajo.lastChild.offsetWidth+12,b,l:12+pBajo.firstChild.offsetWidth+12}].sort((p,q)=>area(q)-area(p))[0]; }
+  const r=m.vert?12:m.ancho+22, b=m.vert?m.alto+20:12; const sobre={t:60,r,b:b+10+Math.max(40,pBajo.offsetHeight),l:12}; if(m.W<700) return sobre;   // en el móvil los botones van en dos filas de lado a lado: entre ellos no cabe la hoja
+  return [sobre,{t:60,r:r+pBajo.lastChild.offsetWidth+12,b,l:12+pBajo.firstChild.offsetWidth+12}].sort((p,q)=>area(q)-area(p))[0]; }
 function sitio(anima=true){ espera.sitio(nu.classList.contains('oculta')); const m=modo(), R=document.documentElement; nu.dataset.modo=(m.vert?'vert':'lado')+(m.dos?' dos':' una'); nu.toggleAttribute('data-amplia',m.amplia); R.style.setProperty('--con',(m.vert?0:m.ancho+10)+'px'); R.style.setProperty('--ancho',m.ancho+'px'); R.style.setProperty('--alto',m.alto+'px'); R.style.setProperty('--suelo',(m.vert?m.alto+10:0)+'px');
   const sc=$('scroller'), s=$('stage'), a=s.getBoundingClientRect(), p=hueco(), pad=`calc(env(safe-area-inset-top,0px) + ${p.t}px) ${p.r}px calc(env(safe-area-inset-bottom,0px) + ${p.b}px) ${p.l}px`;
   if(sc._pad===pad) return; sc._pad=pad; sc.style.padding=pad; layout(); const b=s.getBoundingClientRect(); if(!anima||!a.width||!b.width||matchMedia('(prefers-reduced-motion:reduce)').matches) return;
